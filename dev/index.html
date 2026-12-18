@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>篠別府自治会　登録</title>
+<title>篠別府自治会</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -37,6 +37,16 @@ legend{padding:0;margin-bottom:6px;font-size:21px;font-weight:700}
 .spin{width:56px;height:56px;border:6px solid #c9f0d8;border-top-color:#06c755;border-radius:50%;animation:r 1s linear infinite}
 @keyframes r{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.spin{animation:none}}
+.lead{margin:0;font-size:21px;font-weight:700;line-height:1.5}
+.opt{height:64px;border-radius:10px;font-size:24px;font-weight:700;cursor:pointer;border:2px solid #8c959f;background:#fff;color:#1f2328;display:flex;align-items:center;justify-content:center;gap:8px}
+.opt.sel{border:3px solid #04833a;background:#06c755;color:#fff}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.busy){opacity:.55}
+.mini{width:22px;height:22px;border:4px solid rgba(0,0,0,.15);border-top-color:#04833a;border-radius:50%;animation:r 1s linear infinite;flex-shrink:0}
+.opt.sel .mini{border-color:rgba(255,255,255,.4);border-top-color:#fff}
+@media (prefers-reduced-motion: reduce){.mini{animation:none}}
+.saved{min-height:28px;font-size:19px;font-weight:700;color:#04833a;text-align:center}
+.saved.ng{color:#b42318}
 </style>
 </head>
 <body>
@@ -91,6 +101,21 @@ legend{padding:0;margin-bottom:6px;font-size:21px;font-weight:700}
   </div>
 </section>
 
+<!-- 紙の配布物（?page=haifu） -->
+<section class="screen" id="sHaifu">
+  <div class="head">篠別府自治会　紙の配布物</div>
+  <div class="body">
+    <p class="lead" id="hhName"></p>
+    <p class="note">週報と一緒に、班長さんがお届けしている冊子です。紙で必要なものは「いる」を選んでください。</p>
+    <div id="hItems" style="display:flex;flex-direction:column;gap:18px"></div>
+    <p class="note">押すとすぐに保存されます。</p>
+  </div>
+  <div class="foot">
+    <div class="saved" id="hSaved" aria-live="polite"></div>
+    <button type="button" class="big" id="hClose">閉じる</button>
+  </div>
+</section>
+
 <!-- エラー -->
 <section class="screen" id="sError">
   <div class="head">篠別府自治会　登録</div>
@@ -105,7 +130,8 @@ legend{padding:0;margin-bottom:6px;font-size:21px;font-weight:700}
 </section>
 
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<script src="config.js?v=4"></script>
-<script src="../app.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="../haifu.js?v=5"></script>
+<script src="../app.js?v=5"></script>
 </body>
 </html>

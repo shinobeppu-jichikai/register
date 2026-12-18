@@ -5,11 +5,19 @@
   var cfg = window.APP_CONFIG || {};
   var $ = function (id) { return document.getElementById(id); };
 
+  var page = (function () {
+    var q = new URLSearchParams(location.search);
+    var p = q.get('page');
+    var st = q.get('liff.state');
+    if (!p && st) p = new URLSearchParams(st.replace(/^[^?]*\?/, '')).get('page');
+    return p || '';
+  })();
+
   var state = { han: 0, autoSei: true, autoMei: true };
   var reading = '';
 
   function show(id) {
-    ['sLoading', 'sForm', 'sDone', 'sError'].forEach(function (s) {
+    ['sLoading', 'sForm', 'sDone', 'sHaifu', 'sError'].forEach(function (s) {
       $(s).classList.toggle('on', s === id);
     });
   }
@@ -144,7 +152,9 @@
   $('close').addEventListener('click', function () {
     if (liff.isInClient()) liff.closeWindow(); else window.close();
   });
-  $('retry').addEventListener('click', function () { show('sForm'); render(); });
+  $('retry').addEventListener('click', function () {
+    if (page === 'haifu') location.reload(); else { show('sForm'); render(); }
+  });
 
   function errText(e) {
     if (!e) return '';
@@ -152,9 +162,17 @@
   }
 
   // ---- 起動 ----
+  // どの画面か：?page=haifu なら紙の配布物。LINEから開いた直後は liff.state=?page=haifu の形で届く
+  if (page === 'haifu') {
+    document.title = '篠別府自治会　紙の配布物';
+    Array.prototype.forEach.call(document.querySelectorAll('.head'), function (h) { h.textContent = '篠別府自治会　紙の配布物'; });
+  } else {
+    document.title = '篠別府自治会　登録';
+  }
   if (!cfg.liffId) { fail('準備中です（LIFF IDが未設定）。'); return; }
   liff.init({ liffId: cfg.liffId }).then(function () {
     if (!liff.isLoggedIn()) { liff.login(); return; }
+    if (page === 'haifu') { window.startHaifu({ cfg: cfg, show: show, fail: fail }); return; }
     render();
     show('sForm');
   }).catch(function (e) {
