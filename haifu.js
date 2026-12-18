@@ -1,6 +1,6 @@
 // 篠別府自治会 紙の配布物の画面（ミニアプリを ?page=haifu で開いたとき）
 // 広報つの・議会だより・健康カレンダーを、世帯ごとに［いる］［いらない］で選ぶ。
-// ボタンは画面の上だけで切り替わり（待ち時間なし）、［送信する］で1回だけ送って画面を閉じる。
+// ボタンは画面の上だけで切り替わり（待ち時間なし）、［送信する］で1回だけ送って画面を閉じる。×で閉じたら変更なし。
 // GAS（Haifu.js）がLINEで本人を確かめて書き、終わったらトークに「変更しました」を送る。
 window.startHaifu = function (ctx) {
   'use strict';
@@ -76,7 +76,6 @@ window.startHaifu = function (ctx) {
 
   // 送る。画面を閉じても届くよう sendBeacon を使う（だめなら keepalive の fetch）
   // GASは変わったものだけ書き、終わったらトークに「変更しました」を送る（Haifu.js）
-  // 画面から離れただけ（アプリの切り替え等）でも送る。戻って選び直したら、また送る
   function send() {
     if (!dirty()) return;
     var idToken = liff.getIDToken();
@@ -105,11 +104,7 @@ window.startHaifu = function (ctx) {
     show('sDone');
     setTimeout(closeWin, 400);
   });
-  // ［送信する］を押さずに閉じたときも送る（閉じる＝送信）
-  window.addEventListener('pagehide', send);
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'hidden') send();
-  });
+  // ［送信する］を押さずに×などで閉じたときは送らない（変更なし。2026-12-18 安藤さん決定）
 
   // ---- 読み込み ----
   $('loadingText').textContent = '読み込んでいます…';
