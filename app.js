@@ -13,8 +13,10 @@
       $(s).classList.toggle('on', s === id);
     });
   }
-  function fail(msg) {
+  // detail は原因を調べるための手がかり（小さく出す）
+  function fail(msg, detail) {
     $('errorText').textContent = msg;
+    $('errorDetail').textContent = detail ? '（' + detail + '）' : '';
     show('sError');
   }
 
@@ -134,8 +136,8 @@
         $('doneText').innerHTML = '確認ができしだい、<br>LINEでお知らせします。';
       }
       show('sDone');
-    }).catch(function () {
-      fail('通信できませんでした。電波のよいところで、もう一度ためしてください。');
+    }).catch(function (e) {
+      fail('通信できませんでした。電波のよいところで、もう一度ためしてください。', errText(e));
     });
   });
 
@@ -144,13 +146,18 @@
   });
   $('retry').addEventListener('click', function () { show('sForm'); render(); });
 
+  function errText(e) {
+    if (!e) return '';
+    return [e.code, e.message].filter(Boolean).join(' ') || String(e);
+  }
+
   // ---- 起動 ----
   if (!cfg.liffId) { fail('準備中です（LIFF IDが未設定）。'); return; }
   liff.init({ liffId: cfg.liffId }).then(function () {
     if (!liff.isLoggedIn()) { liff.login(); return; }
     render();
     show('sForm');
-  }).catch(function () {
-    fail('LINEの中で開いてください。');
+  }).catch(function (e) {
+    fail('LINEの中で開いてください。', 'init ' + errText(e));
   });
 })();
