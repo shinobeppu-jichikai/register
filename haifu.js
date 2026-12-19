@@ -1,5 +1,5 @@
 // 篠別府自治会 紙の配布物の画面（ミニアプリを ?page=haifu で開いたとき）
-// 広報つの・議会だより・健康カレンダーを、世帯ごとに［いる］［いらない］で選ぶ。
+// 広報つの・議会だより・健康カレンダー・回覧を、世帯ごとに［いる］［いらない］で選ぶ。
 // ボタンは画面の上だけで切り替わり（待ち時間なし）、［送信する］で1回だけ送って画面を閉じる。×で閉じたら変更なし。
 // GAS（Haifu.js）がLINEで本人を確かめて書き、終わったらトークに「変更しました」を送る。
 window.startHaifu = function (ctx) {
@@ -9,7 +9,8 @@ window.startHaifu = function (ctx) {
   var ITEMS = [
     { key: 'koho', label: '広報つの' },
     { key: 'gikai', label: '議会だより' },
-    { key: 'karenda', label: '健康カレンダー' }
+    { key: 'karenda', label: '健康カレンダー' },
+    { key: 'kairan', label: '回覧' }
   ];
   var YES = 'いる', NO = 'いらない';
   var values = {};      // 画面の上の今の選択
