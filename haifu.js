@@ -1,21 +1,41 @@
 // 篠別府自治会 紙の配布物の画面（ミニアプリを ?page=haifu で開いたとき）
-// 広報つの・議会だより・健康カレンダー・回覧を、世帯ごとに［いる］［いらない］で選ぶ。
+// 冊子（広報つの・議会だより・健康カレンダー）・回覧・御幣・御札・人形を、世帯ごとに［いる］［いらない］で選ぶ。
 // ボタンは画面の上だけで切り替わり（待ち時間なし）、［送信する］で1回だけ送って画面を閉じる。×で閉じたら変更なし。
 // GAS（Haifu.js）がLINEで本人を確かめて書き、終わったらトークに「変更しました」を送る。
+// 項目は GAS が返したもの（連絡簿に列があるもの）だけを出す。値が空（未回答）の項目は、どちらにも✓を付けない。
 window.startHaifu = function (ctx) {
   'use strict';
   var cfg = ctx.cfg, show = ctx.show, fail = ctx.fail;
   var $ = function (id) { return document.getElementById(id); };
-  var ITEMS = [
-    { key: 'koho', label: '広報つの' },
-    { key: 'gikai', label: '議会だより' },
-    { key: 'karenda', label: '健康カレンダー' },
-    { key: 'kairan', label: '回覧' }
+  // 値段は 2026-12-19 安藤さん。変わったらここを直す
+  var GROUPS = [
+    {
+      title: '冊子と回覧',
+      note: '冊子は、週報と一緒に班長さんがお届けしているものです。回覧は、紙の回覧板です。',
+      items: [
+        { key: 'koho', label: '広報つの' },
+        { key: 'gikai', label: '議会だより' },
+        { key: 'karenda', label: '健康カレンダー' },
+        { key: 'kairan', label: '回覧' }
+      ]
+    },
+    {
+      title: '御幣・御札・人形',
+      note: '冬祭りから年末にかけて、要るかどうかをお聞きしているものです。',
+      items: [
+        { key: 'gohei_l', label: '御幣（大）', price: '120円' },
+        { key: 'gohei_s', label: '御幣（小）', price: '80円' },
+        { key: 'ofuda_ise', label: '御札（伊勢）', price: '1,000円' },
+        { key: 'ofuda_ichi', label: '御札（一ノ宮）' },
+        { key: 'ningyo', label: '人形' }
+      ]
+    }
   ];
   var YES = 'いる', NO = 'いらない';
-  var values = {};      // 画面の上の今の選択
+  var items = [];       // 画面に出した項目
+  var values = {};      // 画面の上の今の選択（'いる'|'いらない'|''）
   var saved = {};       // GASに送った（または開いたときの）設定
-  var buttons = {};   // key → {いる: button, いらない: button}
+  var buttons = {};     // key → {いる: button, いらない: button}
 
   function post(body) {
     var idToken = liff.getIDToken();
@@ -31,30 +51,47 @@ window.startHaifu = function (ctx) {
     });
   }
 
-  // ---- 冊子ごとの［いる］［いらない］ ----
-  var box = $('hItems');
-  ITEMS.forEach(function (it) {
-    var fs = document.createElement('fieldset');
-    var lg = document.createElement('legend');
-    lg.textContent = it.label;
-    fs.appendChild(lg);
-    var pair = document.createElement('div');
-    pair.className = 'pair';
-    buttons[it.key] = {};
-    [YES, NO].forEach(function (v) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'opt';
-      b.addEventListener('click', function () { choose(it, v); });
-      pair.appendChild(b);
-      buttons[it.key][v] = b;
+  // ---- 項目ごとの［いる］［いらない］（GASが返した項目だけ） ----
+  function build(res) {
+    var box = $('hItems');
+    box.textContent = '';
+    GROUPS.forEach(function (g) {
+      var list = g.items.filter(function (it) { return Object.prototype.hasOwnProperty.call(res.values, it.key); });
+      if (!list.length) return;
+      var h = document.createElement('div');
+      h.className = 'lead';
+      h.style.marginTop = '6px';
+      h.textContent = g.title;
+      box.appendChild(h);
+      var n = document.createElement('p');
+      n.className = 'note';
+      n.textContent = g.note;
+      box.appendChild(n);
+      list.forEach(function (it) {
+        items.push(it);
+        var fs = document.createElement('fieldset');
+        var lg = document.createElement('legend');
+        lg.textContent = it.label + (it.price ? '　' + it.price : '');
+        fs.appendChild(lg);
+        var pair = document.createElement('div');
+        pair.className = 'pair';
+        buttons[it.key] = {};
+        [YES, NO].forEach(function (v) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'opt';
+          b.addEventListener('click', function () { choose(it, v); });
+          pair.appendChild(b);
+          buttons[it.key][v] = b;
+        });
+        fs.appendChild(pair);
+        box.appendChild(fs);
+      });
     });
-    fs.appendChild(pair);
-    box.appendChild(fs);
-  });
+  }
 
   function render() {
-    ITEMS.forEach(function (it) {
+    items.forEach(function (it) {
       [YES, NO].forEach(function (v) {
         var b = buttons[it.key][v];
         var on = values[it.key] === v;
@@ -66,7 +103,7 @@ window.startHaifu = function (ctx) {
   }
 
   function dirty() {
-    return ITEMS.some(function (it) { return values[it.key] !== saved[it.key]; });
+    return items.some(function (it) { return values[it.key] !== saved[it.key]; });
   }
 
   function choose(it, v) {
@@ -81,7 +118,7 @@ window.startHaifu = function (ctx) {
     if (!dirty()) return;
     var idToken = liff.getIDToken();
     if (!idToken) return;
-    ITEMS.forEach(function (it) { saved[it.key] = values[it.key]; });
+    items.forEach(function (it) { saved[it.key] = values[it.key]; });
     $('hClose').textContent = '閉じる';
     var body = JSON.stringify({ action: 'haifu_save', idToken: idToken, values: values });
     var ok = false;
@@ -111,8 +148,12 @@ window.startHaifu = function (ctx) {
   $('loadingText').textContent = '読み込んでいます…';
   show('sLoading');
   post({ action: 'haifu_get' }).then(function (res) {
-    values = res.values;
-    ITEMS.forEach(function (it) { saved[it.key] = res.values[it.key]; });
+    build(res);
+    items.forEach(function (it) {
+      var v = res.values[it.key];
+      values[it.key] = v === YES || v === NO ? v : '';
+      saved[it.key] = values[it.key];
+    });
     $('hhName').textContent = res.name + 'さんの世帯の設定です。';
     render();
     show('sHaifu');
