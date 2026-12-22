@@ -23,8 +23,9 @@ window.startHaifu = function (ctx) {
       title: '御幣・御札・人形',
       note: '冬祭りから年末にかけて、要るかどうかをお聞きしているものです。',
       items: [
-        { key: 'gohei_l', label: '御幣（大）', price: '120円' },
-        { key: 'gohei_s', label: '御幣（小）', price: '80円' },
+        // 御幣は本数を選ぶ（2026-12-22 安藤さん決定。［－］［＋］、0〜10本。まだ選んでいなければ空欄のまま）
+        { key: 'gohei_l', label: '御幣（大）', price: '1本120円', count: true },
+        { key: 'gohei_s', label: '御幣（小）', price: '1本80円', count: true },
         { key: 'ofuda_ise', label: '御札（伊勢）', price: '1,000円' },
         { key: 'ofuda_ichi', label: '御札（一ノ宮）' },
         { key: 'ningyo', label: '人形' }
@@ -32,6 +33,7 @@ window.startHaifu = function (ctx) {
     }
   ];
   var YES = 'いる', NO = 'いらない';
+  var COUNT_MAX = 10;
   var items = [];       // 画面に出した項目
   var values = {};      // 画面の上の今の選択（'いる'|'いらない'|''）
   var saved = {};       // GASに送った（または開いたときの）設定
@@ -73,6 +75,27 @@ window.startHaifu = function (ctx) {
         var lg = document.createElement('legend');
         lg.textContent = it.label + (it.price ? '　' + it.price : '');
         fs.appendChild(lg);
+        if (it.count) {
+          // ［－］ 本数 ［＋］
+          var row = document.createElement('div');
+          row.style.cssText = 'display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;align-items:center';
+          var minus = document.createElement('button'), plus = document.createElement('button'), show = document.createElement('div');
+          minus.type = plus.type = 'button';
+          minus.className = plus.className = 'opt';
+          minus.textContent = '－';
+          plus.textContent = '＋';
+          minus.setAttribute('aria-label', it.label + 'を1本へらす');
+          plus.setAttribute('aria-label', it.label + 'を1本ふやす');
+          show.style.cssText = 'text-align:center;font-size:26px;font-weight:700';
+          show.setAttribute('aria-live', 'polite');
+          minus.addEventListener('click', function () { step(it, -1); });
+          plus.addEventListener('click', function () { step(it, 1); });
+          row.appendChild(minus); row.appendChild(show); row.appendChild(plus);
+          buttons[it.key] = { minus: minus, plus: plus, show: show };
+          fs.appendChild(row);
+          box.appendChild(fs);
+          return;
+        }
         var pair = document.createElement('div');
         pair.className = 'pair';
         buttons[it.key] = {};
@@ -92,6 +115,15 @@ window.startHaifu = function (ctx) {
 
   function render() {
     items.forEach(function (it) {
+      if (it.count) {
+        var b = buttons[it.key], v = values[it.key];
+        b.show.textContent = v === '' ? '選んでいません' : v + '本';
+        b.show.style.fontSize = v === '' ? '18px' : '26px';
+        b.show.style.color = v === '' ? '#57606a' : '#1f2328';
+        b.minus.disabled = v === '0';
+        b.plus.disabled = v !== '' && Number(v) >= COUNT_MAX;
+        return;
+      }
       [YES, NO].forEach(function (v) {
         var b = buttons[it.key][v];
         var on = values[it.key] === v;
@@ -104,6 +136,13 @@ window.startHaifu = function (ctx) {
 
   function dirty() {
     return items.some(function (it) { return values[it.key] !== saved[it.key]; });
+  }
+
+  // 本数：まだ選んでいないときは、［＋］で1本、［－］で0本（いらない）
+  function step(it, d) {
+    var v = values[it.key];
+    var n = v === '' ? (d > 0 ? 1 : 0) : Math.max(0, Math.min(COUNT_MAX, Number(v) + d));
+    choose(it, String(n));
   }
 
   function choose(it, v) {
@@ -151,7 +190,7 @@ window.startHaifu = function (ctx) {
     build(res);
     items.forEach(function (it) {
       var v = res.values[it.key];
-      values[it.key] = v === YES || v === NO ? v : '';
+      values[it.key] = v === YES || v === NO || (it.count && /^\d+$/.test(String(v))) ? String(v) : '';
       saved[it.key] = values[it.key];
     });
     $('hhName').textContent = res.name + 'さんの世帯の設定です。';
