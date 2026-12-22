@@ -150,6 +150,24 @@ textarea.msg:focus{outline:none;border:3px solid #06c755}
   </div>
 </section>
 
+<!-- 会長の［送る］（?page=send。会長だけ） -->
+<section class="screen" id="sSend">
+  <div class="head">篠別府自治会　会長から送る</div>
+  <div class="body">
+    <p class="lead" id="sdName"></p>
+    <p class="note">何を送りますか。</p>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <button type="button" class="opt" data-kind="shuho">週報</button>
+      <button type="button" class="opt" data-kind="oshirase">お知らせ</button>
+      <button type="button" class="opt" data-kind="fuho">訃報</button>
+    </div>
+    <p class="saved" id="sdMsg"></p>
+  </div>
+  <div class="foot">
+    <button type="button" class="big sub" id="sdClose">閉じる</button>
+  </div>
+</section>
+
 <!-- エラー -->
 <section class="screen" id="sError">
   <div class="head">篠別府自治会　登録</div>
@@ -164,9 +182,10 @@ textarea.msg:focus{outline:none;border:3px solid #06c755}
 </section>
 
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<script src="config.js?v=12"></script>
-<script src="haifu.js?v=12"></script>
-<script src="hanin.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="config.js?v=13"></script>
+<script src="haifu.js?v=13"></script>
+<script src="hanin.js?v=13"></script>
+<script src="send.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

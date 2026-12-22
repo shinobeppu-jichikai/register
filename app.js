@@ -17,7 +17,7 @@
   var reading = '';
 
   function show(id) {
-    ['sLoading', 'sForm', 'sDone', 'sHaifu', 'sHanin', 'sHaninPreview', 'sError'].forEach(function (s) {
+    ['sLoading', 'sForm', 'sDone', 'sHaifu', 'sHanin', 'sHaninPreview', 'sSend', 'sError'].forEach(function (s) {
       $(s).classList.toggle('on', s === id);
     });
   }
@@ -152,8 +152,11 @@
   $('close').addEventListener('click', function () {
     if (liff.isInClient()) liff.closeWindow(); else window.close();
   });
+  $('sdClose').addEventListener('click', function () {
+    if (liff.isInClient()) liff.closeWindow(); else window.close();
+  });
   $('retry').addEventListener('click', function () {
-    if (page === 'haifu' || page === 'hanin') location.reload(); else { show('sForm'); render(); }
+    if (page === 'haifu' || page === 'hanin' || page === 'send') location.reload(); else { show('sForm'); render(); }
   });
 
   function errText(e) {
@@ -163,7 +166,7 @@
 
   // ---- 起動 ----
   // どの画面か：?page=haifu なら紙の配布物、?page=hanin なら班員へのお知らせ（班長）。LINEから開いた直後は liff.state=?page=haifu の形で届く
-  var titles = { haifu: '篠別府自治会　紙の配布物', hanin: '篠別府自治会　班員へのお知らせ' };
+  var titles = { haifu: '篠別府自治会　紙の配布物', hanin: '篠別府自治会　班員へのお知らせ', send: '篠別府自治会　会長から送る' };
   if (titles[page]) {
     document.title = titles[page];
     Array.prototype.forEach.call(document.querySelectorAll('.head'), function (h) { h.textContent = titles[page]; });
@@ -175,6 +178,7 @@
     if (!liff.isLoggedIn()) { liff.login(); return; }
     if (page === 'haifu') { window.startHaifu({ cfg: cfg, show: show, fail: fail }); return; }
     if (page === 'hanin') { window.startHanin({ cfg: cfg, show: show, fail: fail }); return; }
+    if (page === 'send') { window.startSend({ cfg: cfg, show: show, fail: fail }); return; }
     render();
     show('sForm');
   }).catch(function (e) {
