@@ -17,7 +17,7 @@
   var reading = '';
 
   function show(id) {
-    ['sLoading', 'sForm', 'sDone', 'sHaifu', 'sError'].forEach(function (s) {
+    ['sLoading', 'sForm', 'sDone', 'sHaifu', 'sHanin', 'sHaninPreview', 'sError'].forEach(function (s) {
       $(s).classList.toggle('on', s === id);
     });
   }
@@ -153,7 +153,7 @@
     if (liff.isInClient()) liff.closeWindow(); else window.close();
   });
   $('retry').addEventListener('click', function () {
-    if (page === 'haifu') location.reload(); else { show('sForm'); render(); }
+    if (page === 'haifu' || page === 'hanin') location.reload(); else { show('sForm'); render(); }
   });
 
   function errText(e) {
@@ -162,10 +162,11 @@
   }
 
   // ---- 起動 ----
-  // どの画面か：?page=haifu なら紙の配布物。LINEから開いた直後は liff.state=?page=haifu の形で届く
-  if (page === 'haifu') {
-    document.title = '篠別府自治会　紙の配布物';
-    Array.prototype.forEach.call(document.querySelectorAll('.head'), function (h) { h.textContent = '篠別府自治会　紙の配布物'; });
+  // どの画面か：?page=haifu なら紙の配布物、?page=hanin なら班員へのお知らせ（班長）。LINEから開いた直後は liff.state=?page=haifu の形で届く
+  var titles = { haifu: '篠別府自治会　紙の配布物', hanin: '篠別府自治会　班員へのお知らせ' };
+  if (titles[page]) {
+    document.title = titles[page];
+    Array.prototype.forEach.call(document.querySelectorAll('.head'), function (h) { h.textContent = titles[page]; });
   } else {
     document.title = '篠別府自治会　登録';
   }
@@ -173,6 +174,7 @@
   liff.init({ liffId: cfg.liffId }).then(function () {
     if (!liff.isLoggedIn()) { liff.login(); return; }
     if (page === 'haifu') { window.startHaifu({ cfg: cfg, show: show, fail: fail }); return; }
+    if (page === 'hanin') { window.startHanin({ cfg: cfg, show: show, fail: fail }); return; }
     render();
     show('sForm');
   }).catch(function (e) {

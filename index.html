@@ -47,6 +47,12 @@ legend{padding:0;margin-bottom:6px;font-size:21px;font-weight:700}
 @media (prefers-reduced-motion: reduce){.mini{animation:none}}
 .saved{min-height:28px;font-size:19px;font-weight:700;color:#04833a;text-align:center}
 .saved.ng{color:#b42318}
+textarea.msg{width:100%;min-height:220px;border-radius:10px;padding:12px;font-size:21px;line-height:1.6;font-family:inherit;border:2px solid #8c959f;resize:vertical}
+textarea.msg:focus{outline:none;border:3px solid #06c755}
+.count{text-align:right;font-size:16px;color:#57606a}
+.count.over{color:#b42318;font-weight:700}
+.preview{background:#e8f5e9;border-radius:14px;padding:14px 16px;font-size:20px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.big.sub{background:#fff;color:#1f2328;border:2px solid #8c959f}
 </style>
 </head>
 <body>
@@ -115,6 +121,35 @@ legend{padding:0;margin-bottom:6px;font-size:21px;font-weight:700}
   </div>
 </section>
 
+<!-- 班員へのお知らせ（?page=hanin。班長だけ） -->
+<section class="screen" id="sHanin">
+  <div class="head">篠別府自治会　班員へのお知らせ</div>
+  <div class="body">
+    <p class="lead" id="hnTo"></p>
+    <p class="note" id="hnCount"></p>
+    <textarea class="msg" id="hnText" placeholder="お知らせの文を書いてください"></textarea>
+    <div class="count" id="hnLen"></div>
+  </div>
+  <div class="foot">
+    <button type="button" class="big" id="hnNext" disabled>見本を見る</button>
+  </div>
+</section>
+
+<!-- 班員へのお知らせ：見本 -->
+<section class="screen" id="sHaninPreview">
+  <div class="head">篠別府自治会　班員へのお知らせ</div>
+  <div class="body">
+    <p class="lead">この形で届きます</p>
+    <div class="preview" id="hnPreview"></div>
+    <p class="note" id="hnCount2"></p>
+    <p class="err" id="hnErr"></p>
+  </div>
+  <div class="foot">
+    <button type="button" class="big" id="hnSend">送る</button>
+    <button type="button" class="big sub" id="hnBack">書き直す</button>
+  </div>
+</section>
+
 <!-- エラー -->
 <section class="screen" id="sError">
   <div class="head">篠別府自治会　登録</div>
@@ -129,8 +164,9 @@ legend{padding:0;margin-bottom:6px;font-size:21px;font-weight:700}
 </section>
 
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<script src="config.js?v=9"></script>
-<script src="haifu.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="haifu.js?v=10"></script>
+<script src="hanin.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
